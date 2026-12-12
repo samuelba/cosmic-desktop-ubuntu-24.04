@@ -1,0 +1,7 @@
+just	https://github.com/pop-os/just	dd64d0bc636b1f2a9d3bb2e440a8d23361b4ee7f	1.42.4
+adw-gtk3	https://github.com/pop-os/adw-gtk3	213b5edad14afcf35b1c1c0bda41c6865dcc38b4	5.3.0
+appstream-data-pop	https://github.com/pop-os/appstream-data	23d51d32ecf7c83fe5b304fcebf8643c2bb2effc	0.0.3
+cosmic-theme-bundles	https://github.com/pop-os/cosmic-theme-bundles	792870f4adbe13eb5c178f530f7e5b7aedfc6bb6	1.0.0
+pop-fonts	https://github.com/pop-os/fonts	2da23d5e76bf724c49875e8fd328e1fd5a6de80e	1.0.3
+pop-gtk-theme	https://github.com/pop-os/gtk-theme	25ea85d97126992024b03bfb4e4c3b0711c749ed	5.5.1
+cosmic-desktop	local	-	

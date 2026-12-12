@@ -1,0 +1,45 @@
+Source: cosmic-desktop
+Section: metapackages
+Priority: optional
+Maintainer: Samuel Bachmann <samuel.bachmann@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: cosmic-desktop
+Architecture: all
+Depends:
+ ${misc:Depends},
+ cosmic-session,
+ cosmic-app-library,
+ cosmic-applets,
+ cosmic-bg,
+ cosmic-comp,
+ cosmic-files,
+ cosmic-greeter,
+ cosmic-icons,
+ cosmic-idle,
+ cosmic-launcher,
+ cosmic-notifications,
+ cosmic-osd,
+ cosmic-panel,
+ cosmic-randr,
+ cosmic-screenshot,
+ cosmic-settings,
+ cosmic-settings-daemon,
+ cosmic-workspaces,
+ pop-launcher,
+ xdg-desktop-portal-cosmic,
+Recommends:
+ cosmic-edit,
+ cosmic-monitor,
+ cosmic-osk,
+ cosmic-player,
+ cosmic-store,
+ cosmic-term,
+ cosmic-viewer,
+ cosmic-wallpapers,
+Description: COSMIC desktop environment (metapackage)
+ Installs the COSMIC desktop environment built from the COSMIC Epoch
+ release for Ubuntu 24.04 LTS: compositor, session, panel, launcher,
+ settings, greeter and the core COSMIC applications.
