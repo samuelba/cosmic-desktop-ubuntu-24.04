@@ -10,6 +10,7 @@ Package: cosmic-desktop
 Architecture: all
 Depends:
  ${misc:Depends},
+ adw-gtk3,
  cosmic-session,
  cosmic-app-library,
  cosmic-applets,
