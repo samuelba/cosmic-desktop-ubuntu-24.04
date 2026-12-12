@@ -26,6 +26,8 @@ manager; either works.
   - Vendoring keys on `vendor.tar` instead of `ischroot`, so Launchpad's offline builders never fetch crates.
   - The `pop-os` cargo feature (Pop system updater) is dropped.
   - Changelog entry `<version>+noble<N>` for `noble`.
+  - `patches/<component>.sh`, when present, runs in the source tree for package-specific fixes
+    (e.g. `cosmic-session` defaults the cursor to Adwaita, since Ubuntu has no Pop cursor theme).
 - Source packages carry `vendor.tar` with all crates; binary builds run `cargo --frozen --offline`.
 
 ## Build
@@ -64,5 +66,6 @@ EPOCH_TAG=epoch-1.13.0 scripts/build-all.sh
 EPOCH_TAG=epoch-1.13.0 scripts/upload.sh <components>
 ```
 
-Rebuild of the same release (packaging fix): `NOBLE_REV=2` on `build-all.sh` and `upload.sh`.
+Rebuild of the same release (packaging fix): bump `NOBLE_REV` above the version in the PPA on
+`build-all.sh` (or the single steps for one component) and `upload.sh`.
 Keep `EPOCH_TAG` set for every step: it defaults to the release in `scripts/lib.sh`, so update that default too.

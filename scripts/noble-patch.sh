@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: noble-patch.sh <component>...
-# Resets debian/ to upstream and applies the noble adaptations.
+# Resets tracked files to upstream and applies the noble adaptations,
+# plus patches/<component>.sh when present.
 source "$(dirname "$0")/lib.sh"
 ensure_in_builder "$@"
 
@@ -40,7 +41,7 @@ patch_one() {
   local name=$1 dir=$SRC/$1
   [[ -d $dir/debian ]] || { echo "skip $name: no debian/"; return 0; }
   if [[ -d $dir/.git ]]; then
-    git -C "$dir" checkout -q -- debian
+    git -C "$dir" checkout -q -- .
   elif [[ $(component_field "$name" 2) == local ]]; then
     rm -rf "$dir" && cp -a "$ROOT/packages/$name" "$dir"
   fi
@@ -48,6 +49,7 @@ patch_one() {
     cd "$dir"
     patch_control
     patch_rules
+    if [[ -x $ROOT/patches/$name.sh ]]; then "$ROOT/patches/$name.sh"; fi
     patch_changelog "$name"
   )
   echo "patched $name -> $(package_version "$name")"
