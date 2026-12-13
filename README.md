@@ -27,7 +27,8 @@ manager; either works.
   - The `pop-os` cargo feature (Pop system updater) is dropped.
   - Changelog entry `<version>+noble<N>` for `noble`.
   - `patches/<component>.sh`, when present, runs in the source tree for package-specific fixes
-    (e.g. `cosmic-session` defaults the cursor to Adwaita, since Ubuntu has no Pop cursor theme).
+    (e.g. `cosmic-session` defaults the cursor to Adwaita, since Ubuntu has no Pop cursor theme;
+    `cosmic-comp` applies unreleased upstream fixes from `patches/cosmic-comp/*.patch`).
 - Source packages carry `vendor.tar` with all crates; binary builds run `cargo --frozen --offline`.
 
 ## Build

@@ -1,0 +1,97 @@
+From b3de54d2e6882839a4d1b808c572aa101e1994cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Herczeg=20Szil=C3=A1rd?=
+ <19607298+Silureth@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 21:26:35 +0100
+Subject: [PATCH] don't commit a frame in `allow_frame_flags` when dpms is off
+ (#3140)
+
+(cherry picked from commit c57616f8411cd1db4ed71cee8e35d1283ca82c69)
+
+Co-authored-by: Ian Douglas Scott <idscott@system76.com>
+---
+ src/backend/kms/device.rs      | 50 ++++++++++++++++++++--------------
+ src/backend/kms/surface/mod.rs |  2 +-
+ 2 files changed, 31 insertions(+), 21 deletions(-)
+
+diff --git a/src/backend/kms/device.rs b/src/backend/kms/device.rs
+index 9abf5a4..60fdf8e 100644
+--- a/src/backend/kms/device.rs
++++ b/src/backend/kms/device.rs
+@@ -917,31 +917,41 @@ impl LockedDevice<'_> {
+                 .surfaces
+                 .iter()
+                 .filter(|(_, s)| s.is_active())
+-                .map(|(crtc, surface)| (*crtc, surface.output.clone()))
++                .map(|(crtc, surface)| (*crtc, (surface.output.clone(), surface.get_dpms())))
+                 .collect::<HashMap<_, _>>();
+ 
+             for (crtc, compositor) in self.drm.compositors().iter() {
+-                let elements = match output_map.get(crtc) {
+-                    Some(output) => output_elements(
+-                        Some(&self.inner.render_node),
+-                        renderer,
+-                        shell,
+-                        now,
+-                        output,
+-                        CursorMode::All,
+-                        None,
+-                        None,
+-                    )
+-                    .with_context(|| "Failed to render outputs")?,
+-                    None => Vec::new(),
++                let (elements, dpms) = match output_map.get(crtc) {
++                    Some((output, dpms)) => (
++                        output_elements(
++                            Some(&self.inner.render_node),
++                            renderer,
++                            shell,
++                            now,
++                            output,
++                            CursorMode::All,
++                            None,
++                            None,
++                        )
++                        .with_context(|| "Failed to render outputs")?,
++                        *dpms,
++                    ),
++                    None => (Vec::new(), true),
+                 };
+ 
+-                let mut compositor = compositor.lock().unwrap();
+-                compositor.render_frame(renderer, &elements, CLEAR_COLOR, FrameFlags::empty())?;
+-                if let Err(err) = compositor.commit_frame()
+-                    && !matches!(err, FrameError::EmptyFrame)
+-                {
+-                    return Err(err.into());
++                if dpms {
++                    let mut compositor = compositor.lock().unwrap();
++                    compositor.render_frame(
++                        renderer,
++                        &elements,
++                        CLEAR_COLOR,
++                        FrameFlags::empty(),
++                    )?;
++                    if let Err(err) = compositor.commit_frame()
++                        && !matches!(err, FrameError::EmptyFrame)
++                    {
++                        return Err(err.into());
++                    }
+                 }
+             }
+         }
+diff --git a/src/backend/kms/surface/mod.rs b/src/backend/kms/surface/mod.rs
+index 20dfc90..279c996 100644
+--- a/src/backend/kms/surface/mod.rs
++++ b/src/backend/kms/surface/mod.rs
+@@ -477,7 +477,7 @@ impl Surface {
+             .send(ThreadCommand::Resume { compositor });
+     }
+ 
+-    pub fn get_dpms(&mut self) -> bool {
++    pub fn get_dpms(&self) -> bool {
+         self.dpms
+     }
+ 
+-- 
+2.56.1
+
