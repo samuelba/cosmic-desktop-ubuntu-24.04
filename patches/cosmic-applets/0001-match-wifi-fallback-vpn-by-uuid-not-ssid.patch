@@ -1,0 +1,29 @@
+diff --git a/cosmic-applet-network/src/app.rs b/cosmic-applet-network/src/app.rs
+index e9f3f38..c9d4989 100644
+--- a/cosmic-applet-network/src/app.rs
++++ b/cosmic-applet-network/src/app.rs
+@@ -657,17 +657,14 @@ fn snapshot_to_applet(snapshot: NetworkSnapshot) -> AppletSnapshot {
+                 ip4_address: wired.ip4_address.clone(),
+                 ip6_address: wired.ip6_address.clone(),
+             }),
+-            ActiveConnection::Wifi(wifi)
+-                if known_vpns.values().any(|connection| {
+-                    matches!(
+-                        connection,
+-                        ConnectionSettings::Vpn { id } | ConnectionSettings::Wireguard { id }
+-                            if id == &wifi.ssid
+-                    )
+-                }) =>
+-            {
++            // A VPN whose connection type nmrs could not read is classified by its device, so a
++            // VPN over Wi-Fi arrives as Wifi. Match it by profile UUID: matching the SSID against
++            // VPN names turned a Wi-Fi network that shares a VPN's name into that VPN.
++            ActiveConnection::Wifi(wifi) if known_vpns.contains_key(wifi.uuid.as_str()) => {
++                let (ConnectionSettings::Vpn { id } | ConnectionSettings::Wireguard { id }) =
++                    &known_vpns[wifi.uuid.as_str()];
+                 Some(ActiveConnectionInfo::Vpn {
+-                    name: wifi.ssid.clone(),
++                    name: id.clone(),
+                     ip4_address: wifi.ip4_address.clone(),
+                     ip6_address: wifi.ip6_address.clone(),
+                 })

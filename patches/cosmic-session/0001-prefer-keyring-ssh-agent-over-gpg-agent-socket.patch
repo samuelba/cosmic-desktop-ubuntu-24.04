@@ -1,0 +1,20 @@
+diff --git a/data/start-cosmic b/data/start-cosmic
+index e27161b..fa392d9 100755
+--- a/data/start-cosmic
++++ b/data/start-cosmic
+@@ -66,6 +66,15 @@ if [ -d "$XDG_RUNTIME_DIR/keyring" ]; then
+         echo "gnome-keyring-daemon not found in PATH" >&2
+     fi
+ 
++    # Ubuntu enables gpg-agent-ssh.socket by default, which exports gpg-agent's
++    # ssh socket even when gpg-agent's ssh support is off. The user did not choose
++    # that agent: drop it so the keyring agent below is used, as on GNOME.
++    if [ -n "$SSH_AUTH_SOCK" ] && command -v gpgconf >/dev/null 2>&1 \
++        && [ "$SSH_AUTH_SOCK" = "$(gpgconf --list-dirs agent-ssh-socket)" ] \
++        && [ -z "$(gpgconf --list-options gpg-agent 2>/dev/null | awk -F: '/^enable-ssh-support:/{ print $10 }')" ]; then
++        unset SSH_AUTH_SOCK
++    fi
++
+     # Preserve an SSH agent configured by the user. Otherwise, use a
+     # Gnome Keyring SSH socket if one exists.
+     if [ -z "$SSH_AUTH_SOCK" ]; then
